@@ -29,44 +29,37 @@ import com.jwebmp.core.services.IPageConfigurator;
  * HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries WARNING: Respond.js doesn't work if you view the page via
  * file://
  */
-@PluginInformation(pluginName = "JQuery Plugin",
-                   pluginDescription = "Adds JQuery 4 to the Angular TS Build",
-                   pluginUniqueName = "jwebmp-jquery",
-                   pluginVersion = "4.0.0",
-                   pluginCategories = "jquery",
-                   pluginSubtitle = "JQuery is a widely used library for web components.",
-                   pluginSourceUrl = "https://github.com/JWebMP/JWebMP",
-                   pluginWikiUrl = "https://github.com/JWebMP/JWebMP/wiki",
-                   pluginGitUrl = "https://github.com/JWebMP/JWebMP",
-                   pluginIconUrl = "",
-                   pluginIconImageUrl = "",
-                   pluginOriginalHomepage = "https://jquery.com",
-                   pluginDownloadUrl = "https://jwebmp.com/")
-
+@PluginInformation(
+        pluginName = "JQuery Plugin",
+        pluginDescription = "Adds JQuery 4 to the Angular TS Build",
+        pluginUniqueName = "jwebmp-jquery",
+        pluginVersion = "4.0.0",
+        pluginCategories = "jquery",
+        pluginSubtitle = "JQuery is a widely used library for web components.",
+        pluginSourceUrl = "https://github.com/JWebMP/JWebMP",
+        pluginWikiUrl = "https://github.com/JWebMP/JWebMP/wiki",
+        pluginGitUrl = "https://github.com/JWebMP/JWebMP",
+        pluginIconUrl = "",
+        pluginIconImageUrl = "",
+        pluginOriginalHomepage = "https://jquery.com",
+        pluginDownloadUrl = "https://jwebmp.com/")
 @TsDependency(value = "jquery", version = "^4.0.0")
 @TsDependency(value = "jquery-migrate", version = "^4.0.2")
 @TsDevDependency(value = "@types/jquery", version = "*")
 @NgScript(value = "node_modules/jquery/dist/jquery.js", sortOrder = 1)
 @NgScript(value = "node_modules/jquery-migrate/dist/jquery-migrate.js", sortOrder = 2)
-
-public class JQueryPageConfigurator
-        implements IPageConfigurator<JQueryPageConfigurator>
-{
-    public JQueryPageConfigurator()
-    {
-        //Nothing Needed
+public class JQueryPageConfigurator implements IPageConfigurator<JQueryPageConfigurator> {
+    public JQueryPageConfigurator() {
+        // Nothing Needed
     }
 
     @Override
-    public IPage<?> configure(IPage<?> page)
-    {
+    public IPage<?> configure(IPage<?> page) {
         return page;
     }
 
     @Override
-    public boolean enabled()
-    {
+    public boolean enabled() {
         return true;
     }
-
 }
