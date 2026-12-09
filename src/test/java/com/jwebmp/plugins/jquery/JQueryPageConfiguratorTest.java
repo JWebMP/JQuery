@@ -80,10 +80,27 @@ class JQueryPageConfiguratorTest {
     @Test
     void pluginMetadataNamesTheSameMajorVersionAsTheDependency() {
         PluginInformation info = TYPE.getAnnotation(PluginInformation.class);
-        assertEquals("jwebmp-jquery", info.pluginUniqueName());
+        assertEquals("jquery", info.pluginUniqueName());
         String major = dependency("jquery").version().replace("^", "").split("[.]")[0];
         assertTrue(info.pluginVersion().startsWith(major + "."), info.pluginVersion());
         assertTrue(info.pluginDescription().contains("JQuery " + major), info.pluginDescription());
+    }
+
+    @Test
+    void theUniqueNameIsTheIdentifierDependentPluginsListAsTheirJQueryDependency() {
+        // plugins write pluginDependancyUniqueIDs = "jquery"; the id is a plain token, not a comma separated list
+        String id = TYPE.getAnnotation(PluginInformation.class).pluginUniqueName();
+        assertEquals("jquery", id);
+        assertTrue(id.matches("[a-z0-9-]+"), id);
+        assertFalse(id.startsWith("jwebmp-"), "dependants do not use a jwebmp- prefix for jquery");
+    }
+
+    @Test
+    void typingsArePinnedToTheMajorLineOfJQuery() {
+        String major = dependency("jquery").version().replace("^", "").split("[.]")[0];
+        TsDevDependency types = TYPE.getAnnotationsByType(TsDevDependency.class)[0];
+        assertEquals("^" + major + ".0.0", types.version());
+        assertNotEquals("*", types.version(), "an unpinned range would pick up any future major");
     }
 
     @Test
