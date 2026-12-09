@@ -1,3 +1,123 @@
 package com.jwebmp.plugins.jquery;
 
-public class JQueryPageConfiguratorTest {}
+import com.jwebmp.core.base.angular.client.annotations.angularconfig.NgScript;
+import com.jwebmp.core.base.angular.client.annotations.angularconfig.NgStyleSheet;
+import com.jwebmp.core.base.angular.client.annotations.typescript.TsDependency;
+import com.jwebmp.core.base.angular.client.annotations.typescript.TsDevDependency;
+import com.jwebmp.core.plugins.PluginInformation;
+import com.jwebmp.core.services.IPageConfigurator;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.lang.module.ModuleDescriptor;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class JQueryPageConfiguratorTest {
+    private static final Class<JQueryPageConfigurator> TYPE = JQueryPageConfigurator.class;
+
+    private static TsDependency dependency(String name) {
+        return Arrays.stream(TYPE.getAnnotationsByType(TsDependency.class))
+                .filter(d -> d.value().equals(name))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("no @TsDependency for " + name));
+    }
+
+    @Test
+    void contributesJQuery4AndTheMatchingMigratePluginToThePackageJson() {
+        TsDependency[] all = TYPE.getAnnotationsByType(TsDependency.class);
+        assertEquals(2, all.length, "only jquery and jquery-migrate are runtime dependencies");
+        // the caret ranges stay on the major line the scripts and the plugin metadata were written for
+        assertEquals("^4.0.0", dependency("jquery").version());
+        assertEquals("^4.0.2", dependency("jquery-migrate").version());
+    }
+
+    @Test
+    void typingsAreADevelopmentOnlyDependency() {
+        TsDevDependency[] dev = TYPE.getAnnotationsByType(TsDevDependency.class);
+        assertEquals(1, dev.length);
+        assertEquals("@types/jquery", dev[0].value());
+        assertFalse(
+                Arrays.stream(TYPE.getAnnotationsByType(TsDependency.class)).anyMatch(d -> d.value().startsWith("@types/")),
+                "typings must not leak into the production dependencies");
+    }
+
+    @Test
+    void loadsJQueryFirstAndThenMigrateFromTheFilesThatShipInTheNpmPackages() {
+        List<NgScript> scripts = Arrays.stream(TYPE.getAnnotationsByType(NgScript.class))
+                .sorted(Comparator.comparingInt(NgScript::sortOrder))
+                .toList();
+
+        assertEquals(2, scripts.size());
+        assertEquals("node_modules/jquery/dist/jquery.js", scripts.get(0).value());
+        assertEquals("node_modules/jquery-migrate/dist/jquery-migrate.js", scripts.get(1).value());
+        assertEquals(1, scripts.get(0).sortOrder());
+        assertEquals(2, scripts.get(1).sortOrder(), "migrate patches the jQuery global, so it has to come second");
+        for (NgScript script : scripts) {
+            assertFalse(script.value().contains("bower_components"), script.value());
+        }
+    }
+
+    @Test
+    void everyScriptBelongsToADeclaredDependency() {
+        for (NgScript script : TYPE.getAnnotationsByType(NgScript.class)) {
+            String packageName = script.value().split("/")[1];
+            assertDoesNotThrow(() -> dependency(packageName), script.value() + " must come from a declared package");
+        }
+    }
+
+    @Test
+    void addsNoStylesheets() {
+        assertEquals(0, TYPE.getAnnotationsByType(NgStyleSheet.class).length);
+    }
+
+    @Test
+    void pluginMetadataNamesTheSameMajorVersionAsTheDependency() {
+        PluginInformation info = TYPE.getAnnotation(PluginInformation.class);
+        assertEquals("jwebmp-jquery", info.pluginUniqueName());
+        String major = dependency("jquery").version().replace("^", "").split("[.]")[0];
+        assertTrue(info.pluginVersion().startsWith(major + "."), info.pluginVersion());
+        assertTrue(info.pluginDescription().contains("JQuery " + major), info.pluginDescription());
+    }
+
+    @Test
+    void isAlwaysEnabledAndNeverTouchesThePage() {
+        JQueryPageConfigurator configurator = new JQueryPageConfigurator();
+
+        assertTrue(configurator.enabled());
+        // jQuery is delivered by the Angular build, so configure() must hand back exactly what it was given
+        // (a null page proves it does not dereference or decorate the page)
+        assertNull(configurator.configure(null));
+    }
+
+    @Test
+    void isRegisteredForModuleAndClasspathDiscovery() throws IOException {
+        Module module = TYPE.getModule();
+        assertTrue(module.isNamed());
+        assertEquals("com.jwebmp.plugins.jquery", module.getName());
+        ModuleDescriptor.Provides provides = module.getDescriptor().provides().stream()
+                .filter(p -> p.service().equals(IPageConfigurator.class.getName()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(List.of(TYPE.getName()), provides.providers());
+
+        try (var in = TYPE.getResourceAsStream("/META-INF/services/" + IPageConfigurator.class.getName())) {
+            assertNotNull(in);
+            assertEquals(TYPE.getName(), new String(in.readAllBytes(), StandardCharsets.UTF_8).trim());
+        }
+    }
+
+    @Test
+    void everyDeclaredNpmPackageIsAttributedInTheNoticeFile() throws IOException {
+        String notice = Files.readString(Path.of("NOTICE"));
+        for (TsDependency declared : TYPE.getAnnotationsByType(TsDependency.class)) {
+            assertTrue(notice.contains("  " + declared.value() + " - MIT - "), declared.value() + " missing from NOTICE");
+        }
+    }
+}

@@ -24,10 +24,8 @@ import com.jwebmp.core.services.IPage;
 import com.jwebmp.core.services.IPageConfigurator;
 
 /**
- * The 3 meta tags *must* come first in the head; any other head content must come *after* these tags
- * <p>
- * HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries WARNING: Respond.js doesn't work if you view the page via
- * file://
+ * Adds jQuery 4 and jQuery Migrate to the Angular build: both npm packages are declared as dependencies and their
+ * distribution scripts are loaded, jQuery first, so that jQuery based plugins find the {@code $} global.
  */
 @PluginInformation(
         pluginName = "JQuery Plugin",
