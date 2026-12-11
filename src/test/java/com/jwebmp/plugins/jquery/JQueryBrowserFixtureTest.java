@@ -23,7 +23,10 @@ class JQueryBrowserFixtureTest {
         Page<?> page = new Page<>();
         page.getBody().add(new DivSimple<>().setID("target").setText("hello")).add(new DivSimple<>().setID("other"));
         BrowserPages.write("jquery-core", page);
-        assertEquals(List.of("node_modules/jquery/dist/jquery.js", "node_modules/jquery-migrate/dist/jquery-migrate.js"),
-                BrowserPages.globalScripts(), "the plugin registers jQuery first and the Migrate shim second");
+        assertEquals(List.of(
+                "node_modules/jquery/dist/jquery.js",
+                "node_modules/jquery-migrate/dist/jquery-migrate.js",
+                "node_modules/jquery.easing/jquery.easing.min.js"),
+                BrowserPages.globalScripts());
     }
 }

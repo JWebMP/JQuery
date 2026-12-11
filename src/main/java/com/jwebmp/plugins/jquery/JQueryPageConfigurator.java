@@ -23,8 +23,8 @@ import com.jwebmp.core.services.IPage;
 import com.jwebmp.core.services.IPageConfigurator;
 
 /**
- * Adds jQuery 4 and jQuery Migrate to the Angular build: both npm packages are declared as dependencies and their
- * distribution scripts are loaded, jQuery first, so that jQuery based plugins find the {@code $} global.
+ * Registers jQuery 4, jQuery Migrate and jQuery Easing with the Angular build. jQuery loads first so that the
+ * extension scripts and jQuery-based plugins can use the {@code $} global.
  * <p>
  * The plugin unique name is {@code jquery}: it is the identifier the dependent plugins list in their
  * {@code pluginDependancyUniqueIDs}. The typings follow the same major line as the library ({@code @types/jquery}
@@ -46,9 +46,11 @@ import com.jwebmp.core.services.IPageConfigurator;
         pluginDownloadUrl = "https://jwebmp.com/")
 @TsDependency(value = "jquery", version = "^4.0.0")
 @TsDependency(value = "jquery-migrate", version = "^4.0.2")
+@TsDependency(value = "jquery.easing", version = "1.4.1")
 @TsDevDependency(value = "@types/jquery", version = "^4.0.0")
 @NgScript(value = "node_modules/jquery/dist/jquery.js", sortOrder = 1)
 @NgScript(value = "node_modules/jquery-migrate/dist/jquery-migrate.js", sortOrder = 2)
+@NgScript(value = "node_modules/jquery.easing/jquery.easing.min.js", sortOrder = 4)
 public class JQueryPageConfigurator implements IPageConfigurator<JQueryPageConfigurator> {
     public JQueryPageConfigurator() {
         // Nothing Needed

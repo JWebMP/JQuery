@@ -30,12 +30,13 @@ class JQueryPageConfiguratorTest {
     }
 
     @Test
-    void contributesJQuery4AndTheMatchingMigratePluginToThePackageJson() {
+    void contributesJQuery4MigrateAndEasingToThePackageJson() {
         TsDependency[] all = TYPE.getAnnotationsByType(TsDependency.class);
-        assertEquals(2, all.length, "only jquery and jquery-migrate are runtime dependencies");
+        assertEquals(3, all.length);
         // the caret ranges stay on the major line the scripts and the plugin metadata were written for
         assertEquals("^4.0.0", dependency("jquery").version());
         assertEquals("^4.0.2", dependency("jquery-migrate").version());
+        assertEquals("1.4.1", dependency("jquery.easing").version());
     }
 
     @Test
@@ -49,16 +50,18 @@ class JQueryPageConfiguratorTest {
     }
 
     @Test
-    void loadsJQueryFirstAndThenMigrateFromTheFilesThatShipInTheNpmPackages() {
+    void loadsJQueryBeforeMigrateAndEasing() {
         List<NgScript> scripts = Arrays.stream(TYPE.getAnnotationsByType(NgScript.class))
                 .sorted(Comparator.comparingInt(NgScript::sortOrder))
                 .toList();
 
-        assertEquals(2, scripts.size());
+        assertEquals(3, scripts.size());
         assertEquals("node_modules/jquery/dist/jquery.js", scripts.get(0).value());
         assertEquals("node_modules/jquery-migrate/dist/jquery-migrate.js", scripts.get(1).value());
+        assertEquals("node_modules/jquery.easing/jquery.easing.min.js", scripts.get(2).value());
         assertEquals(1, scripts.get(0).sortOrder());
         assertEquals(2, scripts.get(1).sortOrder(), "migrate patches the jQuery global, so it has to come second");
+        assertEquals(4, scripts.get(2).sortOrder());
         for (NgScript script : scripts) {
             assertFalse(script.value().contains("bower_components"), script.value());
         }
@@ -118,6 +121,8 @@ class JQueryPageConfiguratorTest {
         Module module = TYPE.getModule();
         assertTrue(module.isNamed());
         assertEquals("com.jwebmp.plugins.jquery", module.getName());
+        assertTrue(module.getDescriptor().requires().stream()
+                .anyMatch(requirement -> requirement.name().equals("com.jwebmp.plugins.easingeffects")));
         ModuleDescriptor.Provides provides = module.getDescriptor().provides().stream()
                 .filter(p -> p.service().equals(IPageConfigurator.class.getName()))
                 .findFirst()
@@ -134,7 +139,9 @@ class JQueryPageConfiguratorTest {
     void everyDeclaredNpmPackageIsAttributedInTheNoticeFile() throws IOException {
         String notice = Files.readString(Path.of("NOTICE"));
         for (TsDependency declared : TYPE.getAnnotationsByType(TsDependency.class)) {
-            assertTrue(notice.contains("  " + declared.value() + " - MIT - "), declared.value() + " missing from NOTICE");
+            String license = declared.value().equals("jquery.easing") ? "BSD-3-Clause" : "MIT";
+            assertTrue(notice.contains("  " + declared.value() + " - " + license + " - "),
+                    declared.value() + " missing from NOTICE");
         }
     }
 }

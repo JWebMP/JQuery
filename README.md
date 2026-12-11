@@ -12,7 +12,7 @@
 ![jQuery](https://img.shields.io/badge/jQuery-4.0.0-0769AD?logo=jquery)
 ![JWebMP](https://img.shields.io/badge/JWebMP-2.0-0A7)
 
-jQuery 4 integration for JWebMP with Angular 21. Provides jQuery and jQuery Migrate as global scripts for plugins and components that depend on jQuery APIs.
+jQuery 4 integration for JWebMP with Angular 21. Provides jQuery, jQuery Migrate and jQuery Easing as global scripts for plugins and components that use jQuery APIs.
 
 Built on [jQuery 4](https://jquery.com/) · [jQuery Migrate](https://github.com/jquery/jquery-migrate) · [JWebMP Core](https://jwebmp.com/) · JPMS module `com.jwebmp.plugins.jquery` · Java 25+
 
@@ -44,7 +44,8 @@ The plugin automatically includes jQuery dependencies:
 {
   "dependencies": {
     "jquery": "^4.0.0",
-    "jquery-migrate": "^4.0.2"
+    "jquery-migrate": "^4.0.2",
+    "jquery.easing": "1.4.1"
   },
   "devDependencies": {
     "@types/jquery": "*"
@@ -57,7 +58,7 @@ The plugin automatically includes jQuery dependencies:
 - **jQuery 4.0.0** — Latest major release with modern browser support
 - **jQuery Migrate 4.0.2** — Backward compatibility layer for legacy jQuery plugins
 - **TypeScript Types** — Full `@types/jquery` for IDE autocomplete and type safety
-- **Automatic Script Loading** — jQuery and Migrate scripts auto-injected via Angular build
+- **Automatic Script Loading** — The Angular build includes jQuery, Migrate and Easing
 - **Zero Configuration** — Auto-registered via ServiceLoader SPI
 - **JPMS Module** — Proper Java module with explicit dependencies
 - **Angular Integration** — Scripts loaded as global scripts in the Angular build
@@ -93,6 +94,7 @@ Many JWebMP plugins depend on jQuery. Simply add this dependency to your project
 // Other plugins that need jQuery can depend on this module
 @NgScript(value = "node_modules/jquery/dist/jquery.js", sortOrder = 1)
 @NgScript(value = "node_modules/jquery-migrate/dist/jquery-migrate.js", sortOrder = 2)
+@NgScript(value = "node_modules/jquery.easing/jquery.easing.min.js", sortOrder = 4)
 ```
 
 ---
@@ -138,9 +140,11 @@ The plugin is automatically configured when present on the classpath:
 ```java
 @TsDependency(value = "jquery", version = "^4.0.0")
 @TsDependency(value = "jquery-migrate", version = "^4.0.2")
+@TsDependency(value = "jquery.easing", version = "1.4.1")
 @TsDevDependency(value = "@types/jquery", version = "*")
 @NgScript(value = "node_modules/jquery/dist/jquery.js", sortOrder = 1)
 @NgScript(value = "node_modules/jquery-migrate/dist/jquery-migrate.js", sortOrder = 2)
+@NgScript(value = "node_modules/jquery.easing/jquery.easing.min.js", sortOrder = 4)
 public class JQueryPageConfigurator implements IPageConfigurator {
     // Auto-loaded via ServiceLoader SPI
 }
@@ -152,6 +156,7 @@ public class JQueryPageConfigurator implements IPageConfigurator {
 |--------|-----------|---------|
 | `jquery.js` | 1 | Core jQuery library |
 | `jquery-migrate.js` | 2 | Backward compatibility shim |
+| `jquery.easing.min.js` | 4 | Named easing functions |
 
 ---
 
@@ -160,7 +165,8 @@ public class JQueryPageConfigurator implements IPageConfigurator {
 ```
 com.jwebmp.plugins.jquery
  ├── com.jwebmp.core.base.angular.client  (Angular TypeScript client)
- └── com.jwebmp.client                     (JWebMP client contracts)
+ ├── com.jwebmp.client                     (JWebMP client contracts)
+ └── com.jwebmp.plugins.easingeffects      (Java easing API)
 ```
 
 ### Exported Packages
